@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow — Modern Task & Focus Suite</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                        'check-pop': 'checkPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    },
+                    keyframes: {
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        checkPop: {
+                            '0%': { transform: 'scale(0.8)' },
+                            '50%': { transform: 'scale(1.15)' },
+                            '100%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200 overflow-x-hidden">
+
+    <!-- Main App Container -->
+    <div class="min-h-screen flex flex-col lg:flex-row max-w-[1600px] mx-auto">
+
+        <!-- Mobile Top Navigation Bar -->
+        <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-30">
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white shadow-sm">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                    <span class="font-bold tracking-tight text-lg">FocusFlow</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="mobile-timer-toggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-xs font-mono font-medium border border-brand-200/60 dark:border-brand-800/60">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                    <span id="mobile-timer-badge">25:00</span>
+                </button>
+                <button class="theme-toggle-btn p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle Theme">
+                    <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sidebar Overlay for Mobile -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+        <!-- Left Navigation Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between p-5 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+            <div class="space-y-6 overflow-y-auto pr-1">
+                <!-- Brand & Theme Switcher -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold tracking-tight text-base leading-none">FocusFlow</h1>
+                            <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">Workspace 2026</span>
+                        </div>
+                    </div>
+                    <button class="theme-toggle-btn hidden lg:flex p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Dark/Light Theme">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+
+                <!-- Daily Progress Card -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/50 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs font-medium">
+                        <span class="text-slate-600 dark:text-slate-300">Daily Momentum</span>
+                        <span id="progress-percentage" class="font-mono font-semibold text-brand-600 dark:text-brand-400">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-violet-500 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p id="progress-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">0 of 0 tasks completed</p>
+                </div>
+
+                <!-- Smart Views -->
+                <nav class="space-y-1">
+                    <div class="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Smart Views</div>
+                    <button data-view="my-day" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+                            My Day
+                        </span>
+                        <span id="count-my-day" class="text-xs font-mono px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                    </button>
+
+                    <button data-view="all" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="inbox" class="w-4 h-4 text-sky-500"></i>
+                            All Tasks
+                        </span>
+                        <span id="count-all" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+                    </button>
+
+                    <button data-view="important" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="flame" class="w-4 h-4 text-rose-500"></i>
+                            Important
+                        </span>
+                        <span id="count-important" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+                    </button>
+
+                    <button data-view="completed" class="nav-filter-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                            Completed
+                        </span>
+                        <span id="count-completed" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">0</span>
+                    </button>
+                </nav>
+
+                <!-- Categories / Lists -->
+                <nav class="space-y-1">
+                    <div class="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Lists & Tags</div>
+                    <button data-category="Work" class="cat-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                        <span class="flex items-center gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                            Work
+                        </span>
+                        <span id="count-cat-Work" class="text-xs font-mono text-slate-400">0</span>
+                    </button>
+                    <button data-category="Personal" class="cat-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                        <span class="flex items-center gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            Personal
+                        </span>
+                        <span id="count-cat-Personal" class="text-xs font-mono text-slate-400">0</span>
+                    </button>
+                    <button data-category="Focus" class="cat-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                        <span class="flex items-center gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+                            Focus
+                        </span>
+                        <span id="count-cat-Focus" class="text-xs font-mono text-slate-400">0</span>
+                    </button>
+                    <button data-category="Errands" class="cat-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                        <span class="flex items-center gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                            Errands
+                        </span>
+                        <span id="count-cat-Errands" class="text-xs font-mono text-slate-400">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                <span>Press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">N</kbd> to quick add</span>
+                <button id="reset-demo-btn" class="hover:text-slate-600 dark:hover:text-slate-300 underline decoration-dotted transition-colors" title="Restore sample tasks">Reset Demo</button>
+            </div>
+        </aside>
+
+        <!-- Center Main Workspace -->
+        <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 lg:py-8 flex flex-col max-w-4xl mx-auto w-full">
+            
+            <!-- Header Area -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-medium text-brand-600 dark:text-brand-400 mb-1">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        <span id="current-date-label">Monday, December 7</span>
+                    </div>
+                    <h2 id="view-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">My Day</h2>
+                    <p id="view-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Focus on what moves the needle today.</p>
+                </div>
+
+                <!-- Search & Sort Controls -->
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 sm:w-52">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="search-input" placeholder="Filter tasks..." class="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all placeholder:text-slate-400">
+                    </div>
+                    <select id="sort-select" class="px-3 py-2 text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/40 text-slate-600 dark:text-slate-300 cursor-pointer">
+                        <option value="newest">Newest</option>
+                        <option value="priority">Priority</option>
+                        <option value="dueDate">Due Date</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Quick Task Capture Bar -->
+            <form id="quick-add-form" class="mb-7 bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm shadow-slate-200/50 dark:shadow-none border border-slate-200/90 dark:border-slate-800 focus-within:ring-2 focus-within:ring-brand-500/30 focus-within:border-brand-500 transition-all">
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-full border-2 border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400 shrink-0">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <input type="text" id="task-title-input" placeholder="Add a task... (Press Enter to save)" autocomplete="off" class="w-full bg-transparent text-sm sm:text-base font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none">
+                    <button type="submit" class="px-4 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-sm font-medium transition-all shadow-xs shrink-0">
+                        Add
+                    </button>
+                </div>
+
+                <!-- Metadata Controls Row -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Due Date -->
+                        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer border border-slate-200/60 dark:border-slate-700/60 transition-colors">
+                            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-brand-500"></i>
+                            <input type="date" id="task-date-input" class="bg-transparent focus:outline-none text-xs cursor-pointer dark:[color-scheme:dark]">
+                        </label>
+
+                        <!-- Priority Selector -->
+                        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60">
+                            <i data-lucide="flag" class="w-3.5 h-3.5 text-rose-500"></i>
+                            <select id="task-priority-input" class="bg-transparent focus:outline-none text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+                                <option value="medium" class="dark:bg-slate-900">Medium Priority</option>
+                                <option value="high" class="dark:bg-slate-900">High Priority</option>
+                                <option value="low" class="dark:bg-slate-900">Low Priority</option>
+                            </select>
+                        </div>
+
+                        <!-- Category Selector -->
+                        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60">
+                            <i data-lucide="tag" class="w-3.5 h-3.5 text-emerald-500"></i>
+                            <select id="task-category-input" class="bg-transparent focus:outline-none text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer">
+                                <option value="Work" class="dark:bg-slate-900">Work</option>
+                                <option value="Personal" class="dark:bg-slate-900">Personal</option>
+                                <option value="Focus" class="dark:bg-slate-900">Focus</option>
+                                <option value="Errands" class="dark:bg-slate-900">Errands</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- My Day Pin Toggle -->
+                    <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-pointer select-none transition-colors">
+                        <input type="checkbox" id="task-myday-input" checked class="rounded text-brand-600 focus:ring-brand-500 accent-brand-600">
+                        <span>Add to My Day</span>
+                    </label>
+                </div>
+            </form>
+
+            <!-- Active Tasks List -->
+            <div id="task-list-container" class="space-y-2.5 flex-1">
+                <!-- Tasks rendered dynamically here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center py-16 text-center animate-fade-in">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 mb-4">
+                    <i data-lucide="sparkles" class="w-8 h-8 text-brand-500/70"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-800 dark:text-slate-200">All clear here!</h3>
+                <p id="empty-state-desc" class="text-sm text-slate-500 dark:text-slate-400 max-w-xs mt-1">Capture a new task above or switch views to explore your lists.</p>
+            </div>
+
+        </main>
+
+        <!-- Right Docked Focus Timer & Inspector Panel -->
+        <aside id="focus-panel" class="hidden xl:flex flex-col w-80 shrink-0 border-l border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40 p-6 sticky top-0 h-screen justify-between">
+            <div class="space-y-6">
+                <!-- Focus Header -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span id="timer-ping" class="hidden animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                            <span id="timer-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-400"></span>
+                        </span>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Deep Focus Timer</h3>
+                    </div>
+                    <button id="sound-toggle-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Chime Sound">
+                        <i data-lucide="volume-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Mode Switcher Pills -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90">
+                    <button id="mode-focus-btn" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition-all">
+                        Focus · 25m
+                    </button>
+                    <button id="mode-break-btn" class="py-1.5 px-3 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all">
+                        Break · 5m
+                    </button>
+                </div>
+
+                <!-- Circular Progress Timer -->
+                <div class="relative flex items-center justify-center py-4">
+                    <svg class="w-52 h-52 -rotate-90 transform" viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-200/80 dark:text-slate-800" />
+                        <circle id="timer-ring" cx="100" cy="100" r="88" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="552.92" stroke-dashoffset="0" stroke-linecap="round" class="text-brand-600 dark:text-brand-500 transition-all duration-500 ease-linear" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span id="timer-display" class="text-4xl font-mono font-bold tracking-tight text-slate-900 dark:text-white">25:00</span>
+                        <span id="timer-status-text" class="text-xs font-medium text-slate-400 mt-1">Ready to flow</span>
+                    </div>
+                </div>
+
+                <!-- Timer Controls -->
+                <div class="flex items-center justify-center gap-3">
+                    <button id="timer-start-btn" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-medium text-sm shadow-sm shadow-brand-500/20 transition-all">
+                        <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                        <span>Start Focus</span>
+                    </button>
+                    <button id="timer-reset-btn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="Reset Timer">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Active Focus Task Card -->
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">Active Focus Target</span>
+                        <button id="clear-focus-task-btn" class="hidden text-xs text-slate-400 hover:text-rose-500 transition-colors" title="Clear target">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div id="active-focus-task-box" class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <p class="text-xs text-slate-400 dark:text-slate-500 italic">Click the target icon on any task to lock it in for your Pomodoro session.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session Counter -->
+            <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/50 flex items-center justify-between text-xs">
+                <span class="text-slate-500 dark:text-slate-400 font-medium">Completed Sessions</span>
+                <div class="flex items-center gap-1.5 font-mono font-semibold text-slate-800 dark:text-slate-200">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500 fill-amber-500"></i>
+                    <span id="pomodoro-count">0</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Mobile Focus Timer Modal (for screens < xl) -->
+    <div id="mobile-timer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs xl:hidden">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-5 animate-slide-up">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="timer" class="w-4 h-4 text-brand-500"></i>
+                    Deep Focus Timer
+                </h3>
+                <button id="close-mobile-timer" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <button id="mob-mode-focus" class="py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 shadow-xs">Focus · 25m</button>
+                <button id="mob-mode-break" class="py-1.5 rounded-lg text-xs font-medium text-slate-500">Break · 5m</button>
+            </div>
+            <div class="text-center py-4">
+                <div id="mob-timer-display" class="text-5xl font-mono font-bold tracking-tight">25:00</div>
+                <p id="mob-focus-target" class="text-xs text-slate-500 dark:text-slate-400 mt-2 truncate px-4">No task locked in</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="mob-timer-start" class="flex-1 py-3 rounded-xl bg-brand-600 text-white font-semibold text-sm">Start Focus</button>
+                <button id="mob-timer-reset" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * FocusFlow — Modern 2026 To-Do & Focus Suite
+         * Self-contained state management, localStorage persistence, audio synthesis, and UI rendering.
+         */
+
+        // ==========================================
+        // 1. STATE & CONSTANTS
+        // ==========================================
+        const STORAGE_KEY = 'focusflow_tasks_v1';
+        const THEME_KEY = 'focusflow_theme_v1';
+        const POMO_KEY = 'focusflow_pomo_count_v1';
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        const tomorrowDate = new Date();
+        tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+        const tomorrowStr = tomorrowDate.toISOString().split('T')[0];
+
+        const SAMPLE_TASKS = [
+            {
+                id: 't-101',
+                title: 'Finalize Q4 product roadmap & AI feature specs',
+                completed: false,
+                priority: 'high',
+                category: 'Work',
+                dueDate: todayStr,
+                myDay: true,
+                notes: 'Align with design and engineering leads before Thursday sync.',
+                subtasks: [
+                    { id: 'st-1', title: 'Review user telemetry metrics', completed: true },
+                    { id: 'st-2', title: 'Draft executive summary deck', completed: false }
+                ],
+                createdAt: Date.now() - 3600000 * 4
+            },
+            {
+                id: 't-102',
+                title: 'Deep work block: Refactor authentication middleware',
+                completed: false,
+                priority: 'high',
+                category: 'Focus',
+                dueDate: todayStr,
+                myDay: true,
+                notes: 'Zero notifications. Run two 25-minute Pomodoro sprints.',
+                subtasks: [
+                    { id: 'st-3', title: 'Audit token refresh edge cases', completed: false }
+                ],
+                createdAt: Date.now() - 3600000 * 3
+            },
+            {
+                id: 't-103',
+                title: 'Evening 5km zone-2 run & mobility stretch',
+                completed: false,
+                priority: 'medium',
+                category: 'Personal',
+                dueDate: todayStr,
+                myDay: true,
+                notes: '',
+                subtasks: [],
+                createdAt: Date.now() - 3600000 * 2
+            },
+            {
+                id: 't-104',
+                title: 'Pick up specialty coffee beans & oat milk',
+                completed: true,
+                priority: 'low',
+                category: 'Errands',
+                dueDate: todayStr,
+                myDay: true,
+                notes: 'Local roastery closes at 6 PM.',
+                subtasks: [],
+                createdAt: Date.now() - 3600000 * 5
+            },
+            {
+                id: 't-105',
+                title: 'Prepare design critique feedback for mobile onboarding',
+                completed: false,
+                priority: 'medium',
+                category: 'Work',
+                dueDate: tomorrowStr,
+                myDay: false,
+                notes: 'Check contrast ratios on dark mode screens.',
+                subtasks: [],
+                createdAt: Date.now() - 3600000
+            }
+        ];
+
+        let state = {
+            tasks: [],
+            currentView: 'my-day',      // 'my-day' | 'all' | 'important' | 'completed'
+            currentCategory: null,      // null | 'Work' | 'Personal' | 'Focus' | 'Errands'
+            searchQuery: '',
+            sortBy: 'newest',
+            expandedTaskIds: new Set(),
+            activeFocusTaskId: 't-102',
+            timer: {
+                mode: 'focus',          // 'focus' (25m) | 'break' (5m)
+                duration: 25 * 60,
+                remaining: 25 * 60,
+                isRunning: false,
+                intervalId: null,
+                soundEnabled: true,
+                completedSessions: 0
+            }
+        };
+
+        // ==========================================
+        // 2. INITIALIZATION & PERSISTENCE
+        // ==========================================
+        function initApp() {
+            loadTheme();
+            loadTasks();
+            loadPomoStats();
+            setFormattedDate();
+            setDefaultDateInput();
+            bindEvents();
+            renderAll();
+            updateTimerUI();
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        }
+
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    state.tasks = JSON.parse(raw);
+                } else {
+                    state.tasks = JSON.parse(JSON.stringify(SAMPLE_TASKS));
+                    saveTasks();
+                }
+            } catch (e) {
+                console.error('Failed to load tasks:', e);
+                state.tasks = JSON.parse(JSON.stringify(SAMPLE_TASKS));
+            }
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+            } catch (e) {
+                console.error('Failed to save tasks:', e);
+            }
+        }
+
+        function loadPomoStats() {
+            const count = parseInt(localStorage.getItem(POMO_KEY) || '0', 10);
+            state.timer.completedSessions = isNaN(count) ? 0 : count;
+            document.getElementById('pomodoro-count').textContent = state.timer.completedSessions;
+        }
+
+        function setFormattedDate() {
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            document.getElementById('current-date-label').textContent = new Date().toLocaleDateString('en-US', options);
+        }
+
+        function setDefaultDateInput() {
+            document.getElementById('task-date-input').value = todayStr;
+        }
+
+        // ==========================================
+        // 3. AUDIO CHIME (WEB AUDIO API)
+        // ==========================================
+        function playGentleChime() {
+            if (!state.timer.soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
+                    gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + idx * 0.12 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.12 + 0.6);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.12);
+                    osc.stop(ctx.currentTime + idx * 0.12 + 0.65);
+                });
+            } catch (err) {
+                // Audio context blocked or unsupported
+            }
+        }
+
+        // ==========================================
+        // 4. TASK CRUD & OPERATIONS
+        // ==========================================
+        function addTask({ title, dueDate, priority, category, myDay }) {
+            const cleanTitle = title.trim();
+            if (!cleanTitle) return;
+
+            const newTask = {
+                id: 't-' + Date.now(),
+                title: cleanTitle,
+                completed: false,
+                priority: priority || 'medium',
+                category: category || 'Work',
+                dueDate: dueDate || '',
+                myDay: Boolean(myDay),
+                notes: '',
+                subtasks: [],
+                createdAt: Date.now()
+            };
+
+            state.tasks.unshift(newTask);
+            saveTasks();
+            renderAll();
+            showToast('Task added to ' + (newTask.myDay ? 'My Day' : newTask.category));
+        }
+
+        function toggleTaskComplete(id) {
+            const task = state.tasks.find(t => t.id === id);
+            if (!task) return;
+            task.completed = !task.completed;
+            saveTasks();
+            renderAll();
+            if (task.completed) {
+                showToast('Task completed! Keep up the momentum.');
+            }
+        }
+
+        function deleteTask(id) {
+            state.tasks = state.tasks.filter(t => t.id !== id);
+            state.expandedTaskIds.delete(id);
+            if (state.activeFocusTaskId === id) {
+                state.activeFocusTaskId = null;
+            }
+            saveTasks();
+            renderAll();
+            showToast('Task deleted');
+        }
+
+        function updateTaskTitle(id, newTitle) {
+            const trimmed = newTitle.trim();
+            if (!trimmed) return;
+            const task = state.tasks.find(t => t.id === id);
+            if (task && task.title !== trimmed) {
+                task.title = trimmed;
+                saveTasks();
+                renderActiveFocusBox();
+                showToast('Task updated');
+            }
+        }
+
+        function updateTaskNotes(id, notes) {
+            const task = state.tasks.find(t => t.id === id);
+            if (task) {
+                task.notes = notes;
+                saveTasks();
+            }
+        }
+
+        function toggleTaskMyDay(id) {
+            const task = state.tasks.find(t => t.id === id);
+            if (task) {
+                task.myDay = !task.myDay;
+                saveTasks();
+                renderAll();
+                showToast(task.myDay ? 'Pinned to My Day' : 'Removed from My Day');
+            }
+        }
+
+        function addSubtask(taskId, title) {
+            const trimmed = title.trim();
+            if (!trimmed) return;
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.subtasks.push({
+                id: 'st-' + Date.now(),
+                title: trimmed,
+                completed: false
+            });
+            saveTasks();
+            renderTasks();
+        }
+
+        function toggleSubtask(taskId, subtaskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const sub = task.subtasks.find(s => s.id === subtaskId);
+            if (sub) {
+                sub.completed = !sub.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function deleteSubtask(taskId, subtaskId) {
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.subtasks = task.subtasks.filter(s => s.id !== subtaskId);
+            saveTasks();
+            renderTasks();
+        }
+
+        function setFocusTask(id) {
+            state.activeFocusTaskId = id;
+            renderAll();
+            const task = state.tasks.find(t => t.id === id);
+            if (task) {
+                showToast(`Locked in: "${task.title}"`);
+            }
+        }
+
+        // ==========================================
+        // 5. FILTERING, SORTING & STATS
+        // ==========================================
+        function getFilteredTasks() {
+            const priorityWeight = { high: 3, medium: 2, low: 1 };
+
+            return state.tasks
+                .filter(task => {
+                    // Search filter
+                    if (state.searchQuery) {
+                        const q = state.searchQuery.toLowerCase();
+                        const matchTitle = task.title.toLowerCase().includes(q);
+                        const matchCat = task.category.toLowerCase().includes(q);
+                        const matchNotes = (task.notes || '').toLowerCase().includes(q);
+                        if (!matchTitle && !matchCat && !matchNotes) return false;
+                    }
+
+                    // Category filter overrides smart view if active
+                    if (state.currentCategory) {
+                        return task.category === state.currentCategory;
+                    }
+
+                    // Smart views
+                    switch (state.currentView) {
+                        case 'my-day':
+                            return task.myDay || task.dueDate === todayStr || task.id === state.activeFocusTaskId;
+                        case 'important':
+                            return task.priority === 'high' && !task.completed;
+                        case 'completed':
+                            return task.completed;
+                        case 'all':
+                        default:
+                            return true;
+                    }
+                })
+                .sort((a, b) => {
+                    // Always push completed tasks below active tasks unless in 'completed' view
+                    if (state.currentView !== 'completed' && a.completed !== b.completed) {
+                        return a.completed ? 1 : -1;
+                    }
+                    if (state.sortBy === 'priority') {
+                        return priorityWeight[b.priority] - priorityWeight[a.priority];
+                    }
+                    if (state.sortBy === 'dueDate') {
+                        if (!a.dueDate) return 1;
+                        if (!b.dueDate) return -1;
+                        return a.dueDate.localeCompare(b.dueDate);
+                    }
+                    return b.createdAt - a.createdAt;
+                });
+        }
+
+        function updateStatsAndCounts() {
+            const total = state.tasks.length;
+            const completed = state.tasks.filter(t => t.completed).length;
+            const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            document.getElementById('progress-percentage').textContent = `${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-subtitle').textContent = `${completed} of ${total} tasks completed`;
+
+            // Smart view counters
+            const myDayCount = state.tasks.filter(t => !t.completed && (t.myDay || t.dueDate === todayStr || t.id === state.activeFocusTaskId)).length;
+            const allActiveCount = state.tasks.filter(t => !t.completed).length;
+            const importantCount = state.tasks.filter(t => !t.completed && t.priority === 'high').length;
+
+            document.getElementById('count-my-day').textContent = myDayCount;
+            document.getElementById('count-all').textContent = allActiveCount;
+            document.getElementById('count-important').textContent = importantCount;
+            document.getElementById('count-completed').textContent = completed;
+
+            // Category counters
+            ['Work', 'Personal', 'Focus', 'Errands'].forEach(cat => {
+                const c = state.tasks.filter(t => !t.completed && t.category === cat).length;
+                const el = document.getElementById(`count-cat-${cat}`);
+                if (el) el.textContent = c;
+            });
+        }
+
+        // ==========================================
+        // 6. UI RENDERING
+        // ==========================================
+        function renderAll() {
+            updateStatsAndCounts();
+            updateViewHeader();
+            renderTasks();
+            renderActiveFocusBox();
+            lucide.createIcons();
+        }
+
+        function updateViewHeader() {
+            const titleEl = document.getElementById('view-title');
+            const subEl = document.getElementById('view-subtitle');
+
+            if (state.currentCategory) {
+                titleEl.textContent = state.currentCategory;
+                subEl.textContent = `All tasks tagged under ${state.currentCategory}.`;
+                return;
+            }
+
+            const meta = {
+                'my-day': ['My Day', 'Focus on what moves the needle today.'],
+                'all': ['All Tasks', 'Your complete workspace backlog and active items.'],
+                'important': ['Important', 'High-priority tasks requiring immediate attention.'],
+                'completed': ['Completed', 'Everything you have accomplished so far.']
+            };
+
+            const [t, s] = meta[state.currentView] || meta['my-day'];
+            titleEl.textContent = t;
+            subEl.textContent = s;
+        }
+
+        function getPriorityBadge(priority) {
+            const map = {
+                high: {
+                    label: 'High',
+                    cls: 'bg-rose-50 text-rose-600 border-rose-200/80 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20'
+                },
+                medium: {
+                    label: 'Medium',
+                    cls: 'bg-amber-50 text-amber-600 border-amber-200/80 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
+                },
+                low: {
+                    label: 'Low',
+                    cls: 'bg-slate-100 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+                }
+            };
+            const item = map[priority] || map.medium;
+            return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${item.cls}">${item.label}</span>`;
+        }
+
+        function getCategoryBadge(category) {
+            const colors = {
+                Work: 'bg-indigo-500',
+                Personal: 'bg-emerald-500',
+                Focus: 'bg-violet-500',
+                Errands: 'bg-amber-500'
+            };
+            const dot = colors[category] || 'bg-slate-400';
+            return `
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
+                    ${escapeHtml(category)}
+                </span>
+            `;
+        }
+
+        function formatDueDate(dateStr) {
+            if (!dateStr) return '';
+            if (dateStr === todayStr) return 'Today';
+            if (dateStr === tomorrowStr) return 'Tomorrow';
+            const [y, m, d] = dateStr.split('-');
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('task-list-container');
+            const emptyState = document.getElementById('empty-state');
+            const tasks = getFilteredTasks();
+
+            if (tasks.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            container.innerHTML = tasks.map(task => {
+                const isExpanded = state.expandedTaskIds.has(task.id);
+                const isFocused = state.activeFocusTaskId === task.id;
+                const completedSubs = task.subtasks.filter(s => s.completed).length;
+                const totalSubs = task.subtasks.length;
+                const isOverdue = task.dueDate && task.dueDate < todayStr && !task.completed;
+
+                return `
+                    <div data-task-id="${task.id}" class="task-card group bg-white dark:bg-slate-900 rounded-2xl border ${isFocused ? 'border-brand-400 dark:border-brand-500/70 ring-2 ring-brand-500/15' : 'border-slate-200/80 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700'} transition-all duration-200 shadow-2xs animate-slide-up">
+                        
+                        <!-- Primary Task Row -->
+                        <div class="p-3.5 sm:px-4 flex items-start gap-3.5">
+                            <!-- Custom Animated Checkbox -->
+                            <button onclick="toggleTaskComplete('${task.id}')" aria-label="Toggle Complete" class="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white animate-check-pop' : 'border-slate-300 dark:border-slate-600 hover:border-brand-500 dark:hover:border-brand-400'}">
+                                ${task.completed ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+                            </button>
+
+                            <!-- Task Content & Metadata -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div contenteditable="true"
+                                         spellcheck="false"
+                                         onblur="updateTaskTitle('${task.id}', this.textContent)"
+                                         onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+                                         class="text-sm sm:text-[15px] font-medium leading-snug focus:outline-none focus:bg-slate-100 dark:focus:bg-slate-800 rounded px-1 -mx-1 transition-colors ${task.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(task.title)}</div>
+                                </div>
+
+                                <!-- Badges & Indicators -->
+                                <div class="flex flex-wrap items-center gap-2 mt-2">
+                                    ${getCategoryBadge(task.category)}
+                                    ${getPriorityBadge(task.priority)}
+                                    
+                                    ${task.dueDate ? `
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-medium ${isOverdue ? 'text-rose-500 font-semibold' : 'text-slate-500 dark:text-slate-400'}">
+                                            <i data-lucide="calendar" class="w-3 h-3"></i>
+                                            ${formatDueDate(task.dueDate)}
+                                        </span>
+                                    ` : ''}
+
+                                    ${totalSubs > 0 ? `
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-mono text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                                            <i data-lucide="list-checks" class="w-3 h-3 text-brand-500"></i>
+                                            ${completedSubs}/${totalSubs}
+                                        </span>
+                                    ` : ''}
+
+                                    ${task.notes ? `
+                                        <span class="inline-flex items-center text-slate-400" title="Has notes">
+                                            <i data-lucide="file-text" class="w-3 h-3"></i>
+                                        </span>
+                                    ` : ''}
+
+                                    ${isFocused ? `
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-500/15 px-2 py-0.5 rounded-full">
+                                            <i data-lucide="crosshair" class="w-3 h-3"></i>
+                                            Focusing
+                                        </span>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Quick Action Buttons -->
+                            <div class="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+                                <button onclick="setFocusTask('${task.id}')" title="Lock into Focus Timer" class="p-1.5 rounded-lg ${isFocused ? 'text-brand-600 bg-brand-50 dark:bg-brand-500/20 dark:text-brand-400' : 'text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800'} transition-colors">
+                                    <i data-lucide="crosshair" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="toggleTaskMyDay('${task.id}')" title="${task.myDay ? 'Remove from My Day' : 'Add to My Day'}" class="p-1.5 rounded-lg ${task.myDay ? 'text-amber-500 bg-amber-50 dark:bg-amber-500/10' : 'text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'} transition-colors">
+                                    <i data-lucide="sun" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="toggleExpandTask('${task.id}')" title="Subtasks & Notes" class="p-1.5 rounded-lg ${isExpanded ? 'text-slate-800 dark:text-white bg-slate-100 dark:bg-slate-800' : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'} transition-colors">
+                                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteTask('${task.id}')" title="Delete Task" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Expandable Drawer: Subtasks & Notes -->
+                        ${isExpanded ? `
+                            <div class="px-4 pb-4 pt-2 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/30 rounded-b-2xl space-y-3 animate-fade-in">
+                                <!-- Subtasks Section -->
+                                <div class="space-y-1.5">
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Subtasks</div>
+                                    <div class="space-y-1">
+                                        ${task.subtasks.map(sub => `
+                                            <div class="flex items-center justify-between gap-2 py-1 px-2 rounded-lg hover:bg-white dark:hover:bg-slate-800/60 group/sub">
+                                                <label class="flex items-center gap-2.5 text-xs cursor-pointer flex-1">
+                                                    <input type="checkbox" ${sub.completed ? 'checked' : ''} onchange="toggleSubtask('${task.id}', '${sub.id}')" class="rounded text-brand-600 focus:ring-brand-500 accent-brand-600">
+                                                    <span class="${sub.completed ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-300'}">${escapeHtml(sub.title)}</span>
+                                                </label>
+                                                <button onclick="deleteSubtask('${task.id}', '${sub.id}')" class="opacity-0 group-hover/sub:opacity-100 text-slate-400 hover:text-rose-500 transition-opacity">
+                                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                                </button>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <!-- Add Subtask Input -->
+                                    <form onsubmit="event.preventDefault(); const inp = this.querySelector('input'); addSubtask('${task.id}', inp.value); inp.value='';" class="flex items-center gap-2 pt-1">
+                                        <i data-lucide="corner-down-right" class="w-3.5 h-3.5 text-slate-400"></i>
+                                        <input type="text" placeholder="Add a subtask and press Enter..." class="flex-1 bg-transparent text-xs py-1 px-2 rounded-lg border border-slate-200 dark:border-slate-800 focus:outline-none focus:border-brand-500 placeholder:text-slate-400">
+                                    </form>
+                                </div>
+
+                                <!-- Notes Section -->
+                                <div class="space-y-1">
+                                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Notes</div>
+                                    <textarea rows="2"
+                                              onblur="updateTaskNotes('${task.id}', this.value)"
+                                              placeholder="Add context, links, or quick notes..."
+                                              class="w-full text-xs p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 focus:outline-none focus:border-brand-500 text-slate-700 dark:text-slate-300 placeholder:text-slate-400 resize-none">${escapeHtml(task.notes || '')}</textarea>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function toggleExpandTask(id) {
+            if (state.expandedTaskIds.has(id)) {
+                state.expandedTaskIds.delete(id);
+            } else {
+                state.expandedTaskIds.add(id);
+            }
+            renderTasks();
+        }
+
+        function renderActiveFocusBox() {
+            const box = document.getElementById('active-focus-task-box');
+            const clearBtn = document.getElementById('clear-focus-task-btn');
+            const mobTarget = document.getElementById('mob-focus-target');
+            const task = state.tasks.find(t => t.id === state.activeFocusTaskId);
+
+            if (!task) {
+                box.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500 italic">Click the target icon on any task to lock it in for your Pomodoro session.</p>`;
+                clearBtn.classList.add('hidden');
+                if (mobTarget) mobTarget.textContent = 'No task locked in';
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            if (mobTarget) mobTarget.textContent = `Focusing on: ${task.title}`;
+
+            box.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <button onclick="toggleTaskComplete('${task.id}')" class="mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-brand-500'}">
+                        ${task.completed ? '<i data-lucide="check" class="w-2.5 h-2.5 stroke-[3]"></i>' : ''}
+                    </button>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold leading-snug ${task.completed ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(task.title)}</p>
+                        <div class="mt-1.5 flex items-center gap-1.5">
+                            ${getCategoryBadge(task.category)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 7. POMODORO FOCUS TIMER ENGINE
+        // ==========================================
+        function setTimerMode(mode) {
+            pauseTimer();
+            state.timer.mode = mode;
+            state.timer.duration = mode === 'focus' ? 25 * 60 : 5 * 60;
+            state.timer.remaining = state.timer.duration;
+
+            // Update desktop mode pills
+            const focusBtn = document.getElementById('mode-focus-btn');
+            const breakBtn = document.getElementById('mode-break-btn');
+            const activeCls = ['bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'shadow-xs', 'font-semibold'];
+            const inactiveCls = ['text-slate-500', 'dark:text-slate-400', 'font-medium'];
+
+            if (mode === 'focus') {
+                focusBtn.classList.add(...activeCls);
+                focusBtn.classList.remove(...inactiveCls);
+                breakBtn.classList.remove(...activeCls);
+                breakBtn.classList.add(...inactiveCls);
+            } else {
+                breakBtn.classList.add(...activeCls);
+                breakBtn.classList.remove(...inactiveCls);
+                focusBtn.classList.remove(...activeCls);
+                focusBtn.classList.add(...inactiveCls);
+            }
+
+            updateTimerUI();
+        }
+
+        function toggleTimer() {
+            if (state.timer.isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (state.timer.isRunning) return;
+            state.timer.isRunning = true;
+            updateTimerUI();
+
+            state.timer.intervalId = setInterval(() => {
+                if (state.timer.remaining > 0) {
+                    state.timer.remaining--;
+                    updateTimerUI();
+                } else {
+                    completeTimerSession();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            state.timer.isRunning = false;
+            if (state.timer.intervalId) {
+                clearInterval(state.timer.intervalId);
+                state.timer.intervalId = null;
+            }
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            state.timer.remaining = state.timer.duration;
+            updateTimerUI();
+        }
+
+        function completeTimerSession() {
+            pauseTimer();
+            playGentleChime();
+
+            if (state.timer.mode === 'focus') {
+                state.timer.completedSessions++;
+                localStorage.setItem(POMO_KEY, state.timer.completedSessions.toString());
+                document.getElementById('pomodoro-count').textContent = state.timer.completedSessions;
+                showToast('Focus session complete! Time for a 5-minute recharge.');
+                setTimerMode('break');
+            } else {
+                showToast('Break finished! Ready for another deep work sprint?');
+                setTimerMode('focus');
+            }
+        }
+
+        function updateTimerUI() {
+            const mins = Math.floor(state.timer.remaining / 60).toString().padStart(2, '0');
+            const secs = (state.timer.remaining % 60).toString().padStart(2, '0');
+            const formatted = `${mins}:${secs}`;
+
+            // Text displays
+            document.getElementById('timer-display').textContent = formatted;
+            document.getElementById('mobile-timer-badge').textContent = formatted;
+            const mobDisp = document.getElementById('mob-timer-display');
+            if (mobDisp) mobDisp.textContent = formatted;
+
+            // Circular ring progress (circumference = 2 * PI * 88 ≈ 552.92)
+            const circumference = 552.92;
+            const ratio = state.timer.remaining / state.timer.duration;
+            const offset = circumference * (1 - ratio);
+            const ring = document.getElementById('timer-ring');
+            if (ring) {
+                ring.style.strokeDashoffset = offset;
+                ring.classList.toggle('text-emerald-500', state.timer.mode === 'break');
+                ring.classList.toggle('dark:text-emerald-400', state.timer.mode === 'break');
+                ring.classList.toggle('text-brand-600', state.timer.mode === 'focus');
+                ring.classList.toggle('dark:text-brand-500', state.timer.mode === 'focus');
+            }
+
+            // Status indicators & buttons
+            const startBtn = document.getElementById('timer-start-btn');
+            const mobStartBtn = document.getElementById('mob-timer-start');
+            const statusText = document.getElementById('timer-status-text');
+            const ping = document.getElementById('timer-ping');
+            const dot = document.getElementById('timer-dot');
+
+            if (state.timer.isRunning) {
+                startBtn.innerHTML = `<i data-lucide="pause" class="w-4 h-4 fill-current"></i><span>Pause</span>`;
+                if (mobStartBtn) mobStartBtn.textContent = 'Pause';
+                statusText.textContent = state.timer.mode === 'focus' ? 'Deep focus active...' : 'Recharging...';
+                ping.classList.remove('hidden');
+                dot.classList.remove('bg-slate-400');
+                dot.classList.add('bg-brand-500');
+            } else {
+                const label = state.timer.mode === 'focus' ? 'Start Focus' : 'Start Break';
+                startBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>${label}</span>`;
+                if (mobStartBtn) mobStartBtn.textContent = label;
+                statusText.textContent = state.timer.remaining < state.timer.duration ? 'Paused' : 'Ready to flow';
+                ping.classList.add('hidden');
+                dot.classList.add('bg-slate-400');
+                dot.classList.remove('bg-brand-500');
+            }
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 8. EVENT LISTENERS & SHORTCUTS
+        // ==========================================
+        function bindEvents() {
+            // Theme toggles
+            document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
+                btn.addEventListener('click', toggleTheme);
+            });
+
+            // Quick Add Form
+            document.getElementById('quick-add-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const titleInput = document.getElementById('task-title-input');
+                const dateInput = document.getElementById('task-date-input');
+                const priorityInput = document.getElementById('task-priority-input');
+                const categoryInput = document.getElementById('task-category-input');
+                const myDayInput = document.getElementById('task-myday-input');
+
+                addTask({
+                    title: titleInput.value,
+                    dueDate: dateInput.value,
+                    priority: priorityInput.value,
+                    category: categoryInput.value,
+                    myDay: myDayInput.checked
+                });
+
+                titleInput.value = '';
+                titleInput.focus();
+            });
+
+            // Smart View Navigation
+            document.querySelectorAll('.nav-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.currentView = btn.dataset.view;
+                    state.currentCategory = null;
+                    updateSidebarActiveStyles();
+                    renderAll();
+                    closeMobileSidebar();
+                });
+            });
+
+            // Category Navigation
+            document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.currentCategory = btn.dataset.category;
+                    updateSidebarActiveStyles();
+                    renderAll();
+                    closeMobileSidebar();
+                });
+            });
+
+            // Search & Sort
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderTasks();
+            });
+
+            document.getElementById('sort-select').addEventListener('change', (e) => {
+                state.sortBy = e.target.value;
+                renderTasks();
+            });
+
+            // Timer Controls (Desktop & Mobile)
+            document.getElementById('timer-start-btn').addEventListener('click', toggleTimer);
+            document.getElementById('timer-reset-btn').addEventListener('click', resetTimer);
+            document.getElementById('mode-focus-btn').addEventListener('click', () => setTimerMode('focus'));
+            document.getElementById('mode-break-btn').addEventListener('click', () => setTimerMode('break'));
+
+            document.getElementById('mob-timer-start').addEventListener('click', toggleTimer);
+            document.getElementById('mob-timer-reset').addEventListener('click', resetTimer);
+            document.getElementById('mob-mode-focus').addEventListener('click', () => setTimerMode('focus'));
+            document.getElementById('mob-mode-break').addEventListener('click', () => setTimerMode('break'));
+
+            // Clear focus target
+            document.getElementById('clear-focus-task-btn').addEventListener('click', () => {
+                state.activeFocusTaskId = null;
+                renderAll();
+            });
+
+            // Sound toggle
+            document.getElementById('sound-toggle-btn').addEventListener('click', (e) => {
+                state.timer.soundEnabled = !state.timer.soundEnabled;
+                const btn = e.currentTarget;
+                btn.innerHTML = `<i data-lucide="${state.timer.soundEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4"></i>`;
+                lucide.createIcons();
+                showToast(state.timer.soundEnabled ? 'Timer chime enabled' : 'Timer chime muted');
+            });
+
+            // Mobile Drawer & Modal Controls
+            document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+            document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
+
+            document.getElementById('mobile-timer-toggle').addEventListener('click', () => {
+                const modal = document.getElementById('mobile-timer-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            document.getElementById('close-mobile-timer').addEventListener('click', () => {
+                const modal = document.getElementById('mobile-timer-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+
+            // Reset Demo Data
+            document.getElementById('reset-demo-btn').addEventListener('click', () => {
+                state.tasks = JSON.parse(JSON.stringify(SAMPLE_TASKS));
+                state.activeFocusTaskId = 't-102';
+                saveTasks();
+                renderAll();
+                showToast('Sample tasks restored');
+            });
+
+            // Global Keyboard Shortcut ('N' to focus task input when not typing)
+            document.addEventListener('keydown', (e) => {
+                const tag = document.activeElement.tagName.toLowerCase();
+                const isEditable = document.activeElement.isContentEditable;
+                if (tag === 'input' || tag === 'textarea' || tag === 'select' || isEditable) return;
+
+                if (e.key.toLowerCase() === 'n') {
+                    e.preventDefault();
+                    document.getElementById('task-title-input').focus();
+                }
+            });
+        }
+
+        function updateSidebarActiveStyles() {
+            const activeClasses = ['bg-brand-50', 'text-brand-700', 'dark:bg-brand-500/15', 'dark:text-brand-300'];
+            const inactiveClasses = ['text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800/60'];
+
+            document.querySelectorAll('.nav-filter-btn').forEach(btn => {
+                const isMatch = !state.currentCategory && btn.dataset.view === state.currentView;
+                if (isMatch) {
+                    btn.classList.add(...activeClasses);
+                    btn.classList.remove(...inactiveClasses);
+                } else {
+                    btn.classList.remove(...activeClasses);
+                    btn.classList.add(...inactiveClasses);
+                }
+            });
+
+            document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+                const isMatch = state.currentCategory === btn.dataset.category;
+                if (isMatch) {
+                    btn.classList.add(...activeClasses);
+                    btn.classList.remove(...inactiveClasses);
+                } else {
+                    btn.classList.remove(...activeClasses);
+                    btn.classList.add(...inactiveClasses);
+                }
+            });
+        }
+
+        function openMobileSidebar() {
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 9. UTILITIES (TOAST & XSS ESCAPING)
+        // ==========================================
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium shadow-lg border border-slate-700/80 flex items-center gap-2 animate-slide-up';
+            toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-brand-400"></span><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.2s ease';
+                setTimeout(() => toast.remove(), 200);
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Boot application
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
